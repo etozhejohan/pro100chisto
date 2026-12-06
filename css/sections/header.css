@@ -1,0 +1,261 @@
+/* =====================================================================
+   ПРО100 ЧИСТО: шапка сайта (секция header). Префикс классов: header
+   Состояния на #site-header: .header--top / .header--solid / .header--hidden / .header--menu-open
+   ===================================================================== */
+
+.header{
+  --header-top:var(--header-h);                 /* высота над первым экраном */
+  --header-shrink:12px;                         /* на сколько шапка ниже после прокрутки */
+  --header-cur:var(--header-top);               /* текущая высота */
+  --header-fg:var(--c-white);
+  --header-fg-soft:rgba(255,255,255,.8);
+  --header-accent:var(--c-aqua);
+  --header-chip:rgba(255,255,255,.12);          /* подложка круглых кнопок */
+  --header-pill:var(--c-white);
+  --header-pill-o:.16;
+  position:fixed;top:0;left:0;right:0;z-index:var(--z-header);
+  height:var(--header-cur);
+  color:var(--header-fg);
+  transition:transform .5s var(--ease-out);
+}
+.header--solid{
+  --header-cur:calc(var(--header-top) - var(--header-shrink));
+  --header-fg:var(--c-ink);
+  --header-fg-soft:var(--c-ink-soft);
+  --header-accent:#08756f;
+  --header-chip:var(--c-aqua-soft);
+  --header-pill:var(--c-aqua-soft);
+  --header-pill-o:1;
+}
+/* узкие экраны: шапка уезжает при прокрутке вниз (класс ставит JS) */
+.header--hidden{transform:translate3d(0,-100%,0)}
+/* открыто мобильное меню: никаких transform на шапке, иначе fixed-панель привяжется к ней */
+.header--menu-open{z-index:calc(var(--z-header) + 1);transform:none!important;transition:none}
+
+/* отступ под шапку там, где первый экран не тёмный (внутренние страницы и т. п.) */
+body.header-offset{padding-top:calc(var(--header-h) - 12px)}
+/* блокировка прокрутки фона при открытом меню */
+html.header-lock,html.header-lock body{overflow:hidden}
+
+/* ---------- фон: затемнение над первым экраном и «матовое стекло» ---------- */
+.header__scrim,.header__glass{position:absolute;left:0;right:0;top:0;pointer-events:none;transition:opacity var(--dur) var(--ease-out)}
+.header__scrim{height:170%;background:linear-gradient(180deg,rgba(5,42,49,.6),rgba(5,42,49,0));opacity:1}
+.header__glass{
+  height:100%;opacity:0;overflow:hidden;
+  background:rgba(255,255,255,.86);
+  -webkit-backdrop-filter:saturate(1.8) blur(18px);backdrop-filter:saturate(1.8) blur(18px);
+  box-shadow:0 16px 36px -24px rgba(7,59,68,.5),0 1px 0 rgba(7,59,68,.05);
+}
+.header--solid .header__scrim{opacity:0}
+.header--solid .header__glass{opacity:1}
+.header--hidden .header__glass{box-shadow:none}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .header__glass{background:rgba(255,255,255,.96)}
+}
+/* «полоса от скребка»: блик один раз пробегает по стеклу, когда шапка становится светлой */
+.header__glass::after{
+  content:"";position:absolute;top:0;bottom:0;left:0;width:34%;
+  background:linear-gradient(100deg,rgba(255,255,255,0) 0,rgba(255,255,255,.95) 45%,rgba(18,198,189,.22) 60%,rgba(255,255,255,0) 100%);
+  transform:translate3d(-120%,0,0) skewX(-18deg);opacity:0;
+}
+.header--live.header--solid .header__glass::after{animation:header-wipe 1.1s var(--ease-out) .05s 1}
+@keyframes header-wipe{
+  0%{transform:translate3d(-120%,0,0) skewX(-18deg);opacity:0}
+  15%{opacity:1}
+  100%{transform:translate3d(420%,0,0) skewX(-18deg);opacity:0}
+}
+/* новогодний режим: под шапкой висит гирлянда, нижняя кромка без линии */
+
+/* ---------- полоса прогресса прокрутки ---------- */
+.header__progress{position:absolute;top:0;left:0;right:0;height:3px;z-index:3;overflow:hidden;pointer-events:none;transition:transform .5s var(--ease-out)}
+.header__progress-mask{position:absolute;top:0;left:0;width:100%;height:100%;overflow:hidden;border-radius:0 3px 3px 0;transform:translate3d(-100%,0,0)}
+.header__progress-fill{position:absolute;top:0;left:0;width:100%;height:100%;transform:translate3d(100%,0,0);background:linear-gradient(90deg,var(--c-aqua),var(--c-sun))}
+.header__progress-mask::after{content:"";position:absolute;top:0;right:0;width:48px;height:100%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.75))}
+/* шапка спрятана, а полоса остаётся у верхнего края */
+.header--hidden .header__progress{transform:translate3d(0,var(--header-cur),0)}
+
+/* ---------- панель ---------- */
+.header__inner{
+  position:relative;z-index:2;display:flex;align-items:center;gap:clamp(10px,1.4vw,24px);
+  height:100%;max-width:1600px;margin-inline:auto;padding-inline:var(--gutter);
+}
+/* высота меняется мгновенно, а содержимое доезжает через transform (без анимации раскладки) */
+.header--live.header--solid .header__inner{animation:header-shrink .5s var(--ease-out)}
+.header--live.header--top .header__inner{animation:header-grow .5s var(--ease-out)}
+@keyframes header-shrink{from{transform:translate3d(0,calc(var(--header-shrink)/2),0)}}
+@keyframes header-grow{from{transform:translate3d(0,calc(var(--header-shrink)/-2),0)}}
+
+/* вступление при первой загрузке */
+.header--intro .header__inner > .header__logo,
+.header--intro .header__list > .header__item,
+.header--intro .header__actions{animation:header-in .8s var(--ease-out) both;animation-delay:calc(var(--i,0)*40ms + 60ms)}
+@keyframes header-in{from{opacity:0;transform:translate3d(0,-14px,0)}}
+
+/* ---------- логотип ---------- */
+.header__logo{display:flex;align-items:center;gap:12px;flex:0 1 auto;min-width:0;min-height:44px;color:inherit;border-radius:var(--r-sm);-webkit-tap-highlight-color:transparent}
+.header__mark{position:relative;flex:none;display:grid;place-items:center;width:42px;height:42px;transition:transform var(--dur) var(--ease-spring)}
+.header__mark svg{width:100%;height:100%}
+.header__mark--img{width:auto;max-width:132px}
+.header__mark-img{width:auto;height:100%;max-width:132px;object-fit:contain}
+.header__mark-drop{fill:var(--c-aqua)}
+.header__mark-shine{fill:none;stroke:var(--c-white);stroke-width:2.4;stroke-linecap:round}
+.header--solid .header__mark{transform:scale(.9)}
+.header__logo:hover .header__mark{transform:rotate(-10deg) scale(1.08)}
+.header__logo:active .header__mark{transform:scale(.92)}
+.header__brand{display:grid;min-width:0;line-height:1.1}
+.header__name{font-family:var(--font-display);font-weight:700;font-size:1.02rem;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color var(--dur) var(--ease-out)}
+.header__name-num{color:var(--header-accent);transition:color var(--dur) var(--ease-out)}
+.header__tag{margin-top:4px;font-size:.72rem;font-weight:500;letter-spacing:.01em;color:var(--header-fg-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color var(--dur) var(--ease-out)}
+
+/* ---------- меню ---------- */
+.header__nav{flex:1 1 0;min-width:0;display:flex;justify-content:center}
+.header__track{position:relative;display:flex}
+.header__list{position:relative;z-index:1;display:flex;align-items:center}
+.header__item{flex:none}
+.header__link{
+  position:relative;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:var(--r-pill);
+  font-size:.9375rem;font-weight:600;line-height:1;white-space:nowrap;color:var(--header-fg-soft);
+  transition:color var(--dur-fast) var(--ease-out);-webkit-tap-highlight-color:transparent;
+}
+.header__link:hover,.header__link.is-active,.header__more.has-active > .header__link,.header__more.is-open > .header__link{color:var(--header-fg)}
+
+/* плавающая пилюля: три части (шапочки сдвигаются, середина растягивается), только transform */
+.header__pill{position:absolute;left:0;top:0;width:0;height:100%;pointer-events:none;opacity:0;transform-origin:0 50%;transition:opacity var(--dur) var(--ease-out)}
+.header__pill.is-on{opacity:var(--header-pill-o)}
+.header__pill i{position:absolute;left:0;top:0;height:100%;background:var(--header-pill);transition:background-color var(--dur) var(--ease-out)}
+.header__pill-l{width:28px;border-radius:20px 0 0 20px}
+.header__pill-r{width:28px;border-radius:0 20px 20px 0}
+.header__pill-m{width:100px;transform-origin:0 50%}
+
+/* «Ещё»: сюда уходят пункты, которые не поместились */
+.header__more{position:relative}
+.header__more-btn .ico{width:1em;height:1em;transition:transform var(--dur) var(--ease-out)}
+.header__more.is-open .header__more-btn .ico{transform:rotate(180deg)}
+.header__more-panel{
+  position:absolute;top:calc(100% + 12px);right:0;min-width:220px;padding:8px;border-radius:var(--r-md);
+  background:var(--c-white);color:var(--c-ink);box-shadow:var(--shadow-md),0 0 0 1px var(--border);
+  opacity:0;visibility:hidden;transform:translate3d(0,-8px,0) scale(.97);transform-origin:100% 0;
+  transition:opacity var(--dur-fast) var(--ease-out),transform var(--dur) var(--ease-out),visibility 0s linear var(--dur);
+}
+.header__more-panel::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}
+.header__more.is-open .header__more-panel{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.header__more-link{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:var(--r-sm);font-size:.9375rem;font-weight:600;white-space:nowrap;transition:background-color var(--dur-fast),color var(--dur-fast)}
+.header__more-link:hover,.header__more-link.is-active{background:var(--c-foam);color:#08756f}
+
+/* ---------- правая часть ---------- */
+.header__actions{display:flex;align-items:center;gap:10px;flex:none;margin-left:auto}
+.header__cta{min-height:44px;white-space:nowrap}
+
+/* бургер */
+.header__burger{display:none;position:relative;flex:none;width:44px;height:44px;border-radius:50%;color:inherit;background:var(--header-chip);transition:background-color var(--dur) var(--ease-out),transform var(--dur-fast) var(--ease-out);-webkit-tap-highlight-color:transparent}
+.header__burger:active{transform:scale(.92)}
+.header__burger-box{position:absolute;left:50%;top:50%;width:20px;height:14px;margin:-7px 0 0 -10px}
+.header__burger-box i{position:absolute;left:0;width:100%;height:2px;border-radius:2px;background:currentColor;transition:transform .45s var(--ease-out),opacity var(--dur-fast) var(--ease-out)}
+.header__burger-box i:nth-child(1){top:0}
+.header__burger-box i:nth-child(2){top:6px;transform-origin:100% 50%;transform:scaleX(.66)}
+.header__burger-box i:nth-child(3){top:12px}
+.header__burger[aria-expanded="true"] i:nth-child(1),.header__menu.is-open .header__menu-close i:nth-child(1){transform:translate3d(0,6px,0) rotate(45deg)}
+.header__burger[aria-expanded="true"] i:nth-child(2),.header__menu.is-open .header__menu-close i:nth-child(2){transform:scaleX(0);opacity:0}
+.header__burger[aria-expanded="true"] i:nth-child(3),.header__menu.is-open .header__menu-close i:nth-child(3){transform:translate3d(0,-6px,0) rotate(-45deg)}
+
+/* номер не помещается рядом с меню: остаётся круглая кнопка, номер всплывает подсказкой */
+.header__menu{
+  position:fixed;top:0;left:0;right:0;bottom:0;z-index:calc(var(--z-header) + 1);overflow:hidden;
+  color:var(--c-white);visibility:hidden;
+  transition:visibility 0s linear .5s;
+}
+.header__menu.is-open{visibility:visible;background:var(--c-deeper);transition:visibility 0s linear 0s,background-color 0s linear .55s}
+/* «капля разливается» из кнопки меню */
+.header__menu-bg{
+  position:absolute;left:var(--header-ox,100%);top:var(--header-oy,0px);
+  width:calc(var(--header-or,1200px)*2);height:calc(var(--header-or,1200px)*2);
+  margin:calc(var(--header-or,1200px)*-1) 0 0 calc(var(--header-or,1200px)*-1);
+  border-radius:50%;background:var(--c-deeper);
+  transform:scale(0);transition:transform .45s var(--ease-in-out);
+}
+.header__menu.is-open .header__menu-bg{transform:scale(1);transition:transform .65s var(--ease-out)}
+
+/* пузыри на фоне */
+.header__menu-fx{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .2s var(--ease-out)}
+.header__menu.is-open .header__menu-fx{opacity:1;transition:opacity .9s var(--ease-out) .3s}
+.header__menu-fx::before{content:"";position:absolute;right:-34vmin;bottom:-30vmin;width:110vmin;height:110vmin;border-radius:50%;background:radial-gradient(closest-side,rgba(18,198,189,.3),rgba(18,198,189,0))}
+.header__menu-fx::after{content:"";position:absolute;left:-30vmin;top:-36vmin;width:80vmin;height:80vmin;border-radius:50%;background:radial-gradient(closest-side,rgba(7,59,68,.9),rgba(7,59,68,0))}
+.header__menu-fx i{
+  position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.22);
+  background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.8) 0,rgba(255,255,255,.8) 5%,rgba(255,255,255,0) 6.5%),
+             radial-gradient(circle at 50% 50%,rgba(18,198,189,0) 56%,rgba(18,198,189,.34) 100%);
+  animation:header-bubble 9s var(--ease-in-out) infinite alternate;animation-play-state:paused;
+}
+.header__menu.is-open .header__menu-fx i{animation-play-state:running}
+.header__menu-fx i:nth-child(1){width:128px;height:128px;right:-36px;top:24%}
+.header__menu-fx i:nth-child(2){width:46px;height:46px;right:26%;top:15%;animation-duration:7s;animation-delay:-3s}
+.header__menu-fx i:nth-child(3){width:190px;height:190px;left:-84px;bottom:9%;animation-duration:12s;animation-delay:-5s}
+.header__menu-fx i:nth-child(4){width:30px;height:30px;right:14%;bottom:37%;animation-duration:6s;animation-delay:-1s}
+@keyframes header-bubble{from{transform:translate3d(0,10px,0)}to{transform:translate3d(6px,-18px,0)}}
+
+.header__menu-scroll{
+  position:relative;display:flex;flex-direction:column;height:100%;overflow-x:hidden;overflow-y:auto;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  padding:0 var(--gutter) calc(var(--mobile-bar-h,0px) + 20px + env(safe-area-inset-bottom,0px));
+}
+.header__menu-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;height:var(--header-cur);color:var(--c-white)}
+.header__menu-top .header__name-num{color:var(--c-aqua)}
+.header__menu-top .header__tag{color:rgba(255,255,255,.72)}
+.header__menu-top .header__mark{transform:none}
+.header__menu-close{display:block;background:rgba(255,255,255,.12);color:var(--c-white)}
+.header__menu-top,.header__menu-item{opacity:0;transition:opacity .2s var(--ease-out),transform .2s var(--ease-out)}
+.header__menu-item{transform:translate3d(0,26px,0)}
+.header__menu.is-open .header__menu-top{opacity:1;transition:opacity .35s var(--ease-out) .08s}
+.header__menu.is-open .header__menu-item{
+  opacity:1;transform:none;
+  transition:opacity .6s var(--ease-out) calc(150ms + var(--i,0)*42ms),transform .75s var(--ease-out) calc(150ms + var(--i,0)*42ms);
+}
+
+.header__menu-nav{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;padding-block:clamp(6px,1.6vh,20px)}
+.header__menu-link{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding-block:clamp(8px,1.5vh,14px);border-bottom:1px solid rgba(255,255,255,.1);
+  font-family:var(--font-display);font-weight:600;font-size:clamp(1.2rem,min(6.4vw,3.9vh),2.1rem);line-height:1.15;letter-spacing:-.02em;
+  color:var(--c-white);transition:color var(--dur-fast) var(--ease-out);-webkit-tap-highlight-color:transparent;
+}
+.header__menu-link > span{min-width:0;overflow-wrap:anywhere;transition:transform var(--dur) var(--ease-out)}
+.header__menu-link .ico{width:22px;height:22px;color:var(--c-aqua);opacity:.55;transition:transform var(--dur) var(--ease-out),opacity var(--dur-fast)}
+.header__menu-link:hover > span,.header__menu-link:active > span{transform:translate3d(8px,0,0)}
+.header__menu-link:hover .ico,.header__menu-link:active .ico{transform:translate3d(4px,0,0);opacity:1}
+.header__menu-link.is-active{color:var(--c-aqua)}
+.header__menu-link.is-active .ico{opacity:1}
+
+.header__menu-foot{flex:none;display:grid;gap:14px;padding-top:clamp(10px,2vh,22px)}
+.header__menu-cta{display:flex;align-items:center;gap:10px}
+.header__menu-book{flex:1 1 auto;min-width:0}
+
+/* ---------- ниже 1180px: меню уходит в панель ---------- */
+@media (max-width:1179px){
+  .header__nav{display:none}
+  .header__burger{display:block}
+  .header__actions{gap:8px}
+}
+@media (max-width:720px){
+  .header{--header-shrink:8px}
+  body.header-offset{padding-top:calc(var(--header-h) - 8px)}
+  .header__logo{gap:10px}
+  .header__mark{width:38px;height:38px}
+  .header__name{font-size:.94rem}
+  .header__tag{font-size:.68rem;margin-top:3px}
+}
+@media (max-width:599px){
+  .header__cta{display:none}
+}
+@media (max-width:379px){
+  .header__tag{display:none}
+  .header__name{font-size:.88rem}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .header__glass::after{display:none}
+  .header__menu-fx i{animation:none}
+}
+@media print{
+  .header{position:absolute}
+  .header__progress,.header__nav,.header__cta,.header__burger,.header__menu{display:none}
+}

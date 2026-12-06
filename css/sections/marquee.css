@@ -1,0 +1,93 @@
+/* =====================================================================
+   Секция «Бегущая строка»: две скрещённые ленты, как полосы от скребка.
+   Передняя: жёлтая (--cta), задняя: аква, бежит навстречу.
+   ===================================================================== */
+.marquee{
+  --marquee-h:clamp(52px,34px + 3.2vw,84px);
+  --marquee-a1:-2deg;                 /* наклон передней ленты */
+  --marquee-a2:1.7deg;                /* встречный наклон задней */
+  --marquee-rise:1.75vw;              /* 50vw * tan(2deg): на сколько край ленты уходит по вертикали */
+  --marquee-shift:0px;                /* смещение задней ленты по вертикали */
+  --marquee-top:var(--cta);           /* верх секции жёлтый: в него «вливается» волна первого экрана */
+  --marquee-bottom:var(--c-foam);     /* цвет секции ниже (уточняется скриптом) */
+  position:relative;z-index:1;overflow:hidden;overflow:clip;
+  --marquee-pad:calc(var(--marquee-rise) + 6px);
+  padding-block:var(--marquee-pad) calc(var(--marquee-rise) + 38px + var(--marquee-extra,0px));
+  background:linear-gradient(to bottom,var(--marquee-top) calc(var(--marquee-pad) + var(--marquee-h)/2),var(--marquee-bottom) calc(var(--marquee-pad) + var(--marquee-h)/2))
+}
+.marquee__stage{position:relative;height:var(--marquee-h)}
+
+.marquee__band{
+  position:absolute;left:-8vw;right:-8vw;top:0;height:100%;display:flex;align-items:center;overflow:hidden;
+  transition:transform 1.25s var(--ease-spring)   /* до появления ленты лежат ровно, затем расходятся крест-накрест */
+}
+.marquee__band--front{
+  background:var(--cta);color:var(--cta-text);
+  box-shadow:var(--shadow-md),inset 0 2px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(10,42,51,.14)
+}
+.marquee__band--back{
+  background:var(--accent);color:var(--c-deeper);transition-delay:.09s;
+  box-shadow:var(--shadow-sm),inset 0 2px 0 rgba(255,255,255,.35)
+}
+.marquee.is-in .marquee__band--front{transform:rotate(var(--marquee-a1))}
+.marquee.is-in .marquee__band--back{transform:translateY(var(--marquee-shift)) rotate(var(--marquee-a2))}
+
+/* блик скребка проходит по жёлтой ленте */
+.marquee__band--front::after{
+  content:"";position:absolute;top:-30%;bottom:-30%;left:0;width:14%;pointer-events:none;
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.6) 50%,rgba(255,255,255,0));
+  transform:translate3d(-160%,0,0) skewX(-24deg);
+  animation:marquee-shine 7.5s var(--ease-in-out) 1.6s infinite
+}
+
+.marquee__skew{display:flex;flex:none;will-change:transform}
+.marquee__track{
+  display:flex;flex:none;width:max-content;will-change:transform;
+  animation:marquee-run var(--marquee-dur,28s) linear infinite
+}
+.marquee__band--back .marquee__track{animation-direction:reverse}
+.marquee__set{display:flex;align-items:center;flex:none}
+.marquee__item{
+  flex:none;padding-inline:clamp(14px,1.7vw,28px);white-space:nowrap;
+  font-family:var(--font-display);font-weight:700;letter-spacing:-.015em;line-height:1;
+  font-size:clamp(1.05rem,.72rem + 1.35vw,1.75rem)
+}
+.marquee__band--back .marquee__item{font-weight:600;font-size:clamp(.95rem,.7rem + 1.05vw,1.45rem)}
+.marquee__sep{flex:none;width:clamp(16px,1.5vw,24px);height:clamp(16px,1.5vw,24px);fill:currentColor}
+.marquee__sep--drop{opacity:.8}
+
+@keyframes marquee-run{to{transform:translate3d(calc(-100%/var(--marquee-n,2)),0,0)}}
+@keyframes marquee-shine{
+  0%{transform:translate3d(-160%,0,0) skewX(-24deg)}
+  38%,100%{transform:translate3d(820%,0,0) skewX(-24deg)}
+}
+
+/* вне экрана всё стоит */
+.marquee--paused .marquee__track,
+.marquee--paused .marquee__band--front::after{animation-play-state:paused}
+/* запасной вариант паузы по наведению, если скрипт не управляет скоростью */
+@media (hover:hover){
+  .marquee:not(.marquee--js) .marquee__stage:hover .marquee__track{animation-play-state:paused}
+}
+
+/* без движения: статичная лента со словами */
+.marquee--static .marquee__track,
+.marquee--static .marquee__band--front::after{animation:none}
+.marquee--static .marquee__band{transition:none}
+@media (prefers-reduced-motion:reduce){
+  .marquee .marquee__track,.marquee .marquee__band--front::after{animation:none}
+  .marquee .marquee__band{transition:none}
+}
+
+@media (max-width:720px){
+  .marquee{--marquee-a2:3deg;--marquee-rise:2.7vw;--marquee-shift:52%;--marquee-extra:calc(var(--marquee-h)*.44)}
+}
+@media print{
+  .marquee{display:none}
+}
+
+.marquee__pause{position:absolute;z-index:2;right:var(--gutter);bottom:6px;min-height:44px;padding:0 12px;border:1px solid #5c7b7c;border-radius:var(--r-pill);background:var(--c-foam);color:var(--c-ink);font-weight:650;font-size:var(--fs-xs);cursor:pointer}
+.marquee__pause[aria-pressed="true"]{background:var(--c-deep);color:#fff}
+.marquee__pause:focus-visible{outline-color:#006c64}
+.marquee:has(.marquee__pause){padding-bottom:calc(var(--marquee-rise) + 52px + var(--marquee-extra,0px))}
+@media (prefers-reduced-motion:reduce){.marquee__pause{display:none}}

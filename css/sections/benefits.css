@@ -1,0 +1,335 @@
+/* =====================================================================
+   ПРО100 ЧИСТО: секция «Преимущества» (benefits). Агент: benefits.
+   Тёмная секция: бенто-сетка, «прожектор» за курсором, прорисовка иконок,
+   всплывающие пузыри, акцентная жёлтая карточка с водой.
+   Все цвета из токенов base.css (белые блики: прозрачный белый).
+   ===================================================================== */
+
+.benefits{
+  --benefits-gap:clamp(12px,1.6vw,20px);
+  --benefits-pad:clamp(20px,2.3vw,30px);
+  --benefits-glint:rgba(255,255,255,.85);
+  --benefits-live:paused;              /* бесконечные анимации идут только на экране */
+}
+.benefits.is-live{--benefits-live:running}
+
+.benefits__inner{position:relative;z-index:1}
+
+/* ---------- фон: пятна, знак-капля, всплывающие пузыри ---------- */
+.benefits__bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+
+.benefits__blob{position:absolute;border-radius:50%;background:radial-gradient(circle closest-side,var(--accent),transparent);animation:benefits-drift 22s var(--ease-in-out) infinite alternate;animation-play-state:var(--benefits-live)}
+.benefits__blob--a{width:min(720px,110vw);aspect-ratio:1;left:-14%;top:-22%;opacity:.2}
+.benefits__blob--b{width:min(860px,130vw);aspect-ratio:1;right:-16%;bottom:-34%;opacity:.17;animation-duration:28s;animation-direction:alternate-reverse}
+.benefits__blob--c{width:min(420px,70vw);aspect-ratio:1;right:22%;top:30%;opacity:.1;animation-duration:19s;animation-delay:-7s}
+@keyframes benefits-drift{
+  from{transform:translate3d(-4%,-3%,0) scale(1)}
+  to{transform:translate3d(6%,5%,0) scale(1.14)}
+}
+
+.benefits__mark{position:absolute;right:max(-56px,-5vw);top:clamp(-84px,-5vw,-28px);width:clamp(200px,27vw,390px)}
+.benefits__mark-svg{width:100%;height:auto;overflow:visible;transform-origin:50% 60%;animation:benefits-mark 16s var(--ease-in-out) infinite alternate;animation-play-state:var(--benefits-live)}
+.benefits__mark-drop{fill:var(--accent);fill-opacity:.07;stroke:var(--text);stroke-opacity:.14;stroke-width:1.2}
+.benefits__mark-shine{fill:none;stroke:var(--text);stroke-opacity:.16;stroke-width:4;stroke-linecap:round}
+.benefits__mark-dot{fill:var(--text);fill-opacity:.1}
+@keyframes benefits-mark{
+  from{transform:rotate(9deg) translate3d(0,0,0)}
+  to{transform:rotate(15deg) translate3d(-10px,22px,0)}
+}
+
+.benefits__bubbles{position:absolute;inset:0}
+.benefits__lane{position:absolute;top:0;left:var(--x);width:var(--s);height:100%;animation:benefits-rise var(--t) linear var(--dl) infinite;animation-play-state:var(--benefits-live)}
+.benefits__bubble{display:block;width:var(--s);height:var(--s);border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.24);
+  background:
+    radial-gradient(circle at 30% 27%,rgba(255,255,255,.5) 0 7%,transparent 8.5%),
+    radial-gradient(circle closest-side,transparent 62%,var(--accent-soft));
+  animation:benefits-sway calc(var(--t)*.23) var(--ease-in-out) var(--dl) infinite alternate,benefits-fade var(--t) linear var(--dl) infinite;
+  animation-play-state:var(--benefits-live)}
+@keyframes benefits-rise{
+  from{transform:translate3d(0,103%,0)}
+  to{transform:translate3d(0,-14%,0)}
+}
+@keyframes benefits-sway{
+  from{transform:translate3d(calc(var(--sway)*-1),0,0)}
+  to{transform:translate3d(var(--sway),0,0)}
+}
+@keyframes benefits-fade{
+  0%{opacity:0}
+  8%,70%{opacity:1}
+  100%{opacity:0}
+}
+
+/* ---------- сетка ---------- */
+.benefits__grid{--px:-9999px;--py:-9999px;position:relative;display:grid;gap:var(--benefits-gap);grid-template-columns:minmax(0,1fr)}
+.benefits__cell{min-width:0;container:benefits-cell / inline-size}
+
+@media (min-width:640px) and (max-width:1023.98px){
+  .benefits__grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .benefits__cell--hero,
+  .benefits__cell:last-child:nth-child(even){grid-column:1 / -1}
+}
+
+/* Десктоп: 12 колонок, равные по высоте ряды. Раскладки для 1–9 карточек:
+   1: [12]            2: [7|5]              3: [7×2 | 5 / 5]
+   4: [5×3 | 7 / 7 / 7]                     5: [7×2 | 5 / 5] [5|7]
+   6: [8×2 | 4 / 4] [4|4|4]                 7: [7×2 | 5 / 5] [5|7] [7|5]
+   8: [8×2 | 4 / 4] [4|4|4] [6|6]           9: [8×2 | 4 / 4] [4|4|4] [4|4|4]
+   10 и больше: как 9, хвост растягивается на всю ширину ряда. */
+@media (min-width:1024px){
+  .benefits__grid{grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:1fr}
+  .benefits__cell{grid-column:span 4}
+  .benefits__cell--hero{grid-column:span 8;grid-row:span 2}
+
+  .benefits__grid--n1 .benefits__cell--hero{grid-column:span 12;grid-row:span 1}
+
+  .benefits__grid--n2 .benefits__cell{grid-column:span 5}
+  .benefits__grid--n2 .benefits__cell--hero{grid-column:span 7;grid-row:span 1}
+
+  .benefits__grid--n3 .benefits__cell,
+  .benefits__grid--n5 .benefits__cell,
+  .benefits__grid--n7 .benefits__cell{grid-column:span 5}
+  .benefits__grid--n3 .benefits__cell--hero,
+  .benefits__grid--n5 .benefits__cell--hero,
+  .benefits__grid--n7 .benefits__cell--hero,
+  .benefits__grid--n5 .benefits__cell:nth-child(5),
+  .benefits__grid--n7 .benefits__cell:nth-child(5),
+  .benefits__grid--n7 .benefits__cell:nth-child(6){grid-column:span 7}
+
+  .benefits__grid--n4 .benefits__cell{grid-column:span 7}
+  .benefits__grid--n4 .benefits__cell--hero{grid-column:span 5;grid-row:span 3}
+
+  .benefits__grid--n8 .benefits__cell:nth-child(n+7){grid-column:span 6}
+
+  .benefits__grid--n10 .benefits__cell:last-child:nth-child(3n+1){grid-column:span 12}
+  .benefits__grid--n10 .benefits__cell:last-child:nth-child(3n+2),
+  .benefits__grid--n10 .benefits__cell:nth-last-child(2):nth-child(3n+1){grid-column:span 6}
+}
+
+/* ---------- карточка ---------- */
+.benefits-card{
+  --mx:calc(var(--px) - var(--ox,0px));
+  --my:calc(var(--py) - var(--oy,0px));
+  position:relative;isolation:isolate;overflow:hidden;height:100%;
+  padding:var(--benefits-pad);border-radius:var(--r-lg);
+  background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);color:var(--text);
+  transition:transform var(--dur) var(--ease-out),background-color var(--dur) var(--ease-out);
+}
+/* свет по границе: кольцо в 1.5px, залитое градиентом от точки курсора */
+.benefits-card::before{
+  content:"";position:absolute;inset:0;z-index:3;border-radius:inherit;padding:1.5px;pointer-events:none;
+  background:radial-gradient(340px circle at var(--mx) var(--my),var(--accent),transparent 72%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+  opacity:0;transition:opacity .45s var(--ease-out);
+}
+/* свет по фону: мягкое пятно, которое захватывает и соседние карточки */
+.benefits-card::after{
+  content:"";position:absolute;inset:0;z-index:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(480px circle at var(--mx) var(--my),var(--accent),transparent 70%);
+  opacity:0;transition:opacity .45s var(--ease-out);
+}
+.benefits__grid.is-lit .benefits-card::before{opacity:1}
+.benefits__grid.is-lit .benefits-card::after{opacity:.2}
+.benefits__grid.is-lit .benefits-card--hero::after{opacity:1}
+
+.benefits-card__body{
+  position:relative;z-index:2;height:100%;
+  display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"bubble title" "text text";
+  align-items:center;align-content:start;column-gap:14px;row-gap:12px;
+}
+.benefits-card__title{grid-area:title;font-size:clamp(1.02rem,.93rem + .32vw,1.2rem);line-height:1.22;letter-spacing:-.015em;color:var(--text);overflow-wrap:break-word}
+.benefits-card__text{grid-area:text;font-size:1rem;line-height:1.5;color:var(--text-muted);max-width:46ch}
+
+/* крупный контур той же иконки: появляется только в широких карточках, чтобы правая часть не пустовала */
+.benefits-card__ghost{display:none;position:absolute;z-index:1;right:-18px;bottom:-34px;width:176px;height:176px;color:var(--text);opacity:.07;transform:rotate(-14deg);pointer-events:none;transition:transform .9s var(--ease-out),opacity var(--dur) var(--ease-out)}
+.benefits-card__ghost .ico{width:100%;height:100%;stroke-width:1}
+@container benefits-cell (min-width:560px){
+  .benefits-card__ghost{display:block}
+}
+
+/* ---------- пузырь с иконкой ---------- */
+.benefits-card__bubble{
+  --bubble:56px;
+  grid-area:bubble;position:relative;display:grid;place-items:center;flex:none;
+  width:var(--bubble);height:var(--bubble);color:var(--accent);
+  transition:transform .6s var(--ease-spring);
+}
+.benefits-card__bubble .ico{position:relative;z-index:1;width:50%;height:50%}
+.benefits-card__bubble-bg{
+  position:absolute;inset:0;border-radius:50%;
+  background:
+    radial-gradient(circle at 30% 22%,rgba(255,255,255,.2),transparent 40%),
+    radial-gradient(circle at 76% 88%,var(--accent-soft),transparent 70%),
+    var(--accent-soft);
+  box-shadow:inset 0 0 0 1px var(--border);
+  animation:benefits-breathe 4.2s var(--ease-in-out) calc(var(--i,0)*-.7s) infinite alternate;
+  animation-play-state:var(--benefits-live);
+}
+/* перелив по кромке: коническое кольцо медленно вращается */
+.benefits-card__bubble-bg::before{
+  content:"";position:absolute;inset:0;border-radius:50%;padding:1.5px;
+  background:conic-gradient(from 0deg,var(--accent),transparent 28%,var(--cta) 50%,transparent 72%,var(--accent));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+  animation:benefits-spin 9s linear calc(var(--i,0)*-1.3s) infinite;
+  animation-play-state:var(--benefits-live);
+}
+/* блик */
+.benefits-card__bubble-bg::after{
+  content:"";position:absolute;left:17%;top:15%;width:27%;height:13%;border-radius:50%;
+  background:var(--benefits-glint);transform:rotate(-38deg);opacity:.9;
+}
+@keyframes benefits-breathe{
+  from{transform:scale(.96)}
+  to{transform:scale(1.08)}
+}
+@keyframes benefits-spin{to{transform:rotate(1turn)}}
+
+/* ---------- прорисовка иконок (pathLength="1" выставляет JS) ---------- */
+.benefits--draw .benefits-card__bubble .ico *{stroke-dasharray:1.02 1.02;stroke-dashoffset:1.02}
+.benefits--draw .benefits__cell.is-in .benefits-card__bubble .ico *,
+.benefits--draw .benefits__cell.is-seen .benefits-card__bubble .ico *{
+  animation:benefits-draw 1.15s var(--ease-in-out) calc(var(--i,0)*90ms + var(--k,0)*130ms + 260ms) both;
+}
+@keyframes benefits-draw{to{stroke-dashoffset:0}}
+/* залитые точки внутри иконок (например, точка у «i») не рисуются штрихом, а проявляются */
+.benefits--draw .benefits-card__bubble .ico [stroke="none"]{opacity:0;transform-box:fill-box;transform-origin:center}
+.benefits--draw .benefits__cell.is-in .benefits-card__bubble .ico [stroke="none"],
+.benefits--draw .benefits__cell.is-seen .benefits-card__bubble .ico [stroke="none"]{
+  animation:benefits-dot .5s var(--ease-spring) calc(var(--i,0)*90ms + var(--k,0)*130ms + 900ms) both;
+}
+@keyframes benefits-dot{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+
+/* ---------- акцентная карточка: жёлтая, с водой и пеной ---------- */
+.benefits-card--hero{
+  --benefits-water:clamp(64px,13vw,104px);
+  background:var(--cta);color:var(--cta-text);box-shadow:var(--shadow-lg);
+  padding-bottom:calc(var(--benefits-pad) + var(--benefits-water)*.82);
+}
+.benefits-card--hero::before{background:radial-gradient(340px circle at var(--mx) var(--my),var(--c-white),transparent 70%);padding:2px}
+.benefits-card--hero::after{background:radial-gradient(420px circle at var(--mx) var(--my),rgba(255,255,255,.5),transparent 66%)}
+
+.benefits-card--hero .benefits-card__body{grid-template-columns:minmax(0,1fr);grid-template-areas:"bubble" "title" "text";justify-items:start;row-gap:14px}
+.benefits-card--hero .benefits-card__title{font-size:clamp(1.3rem,.95rem + 1.75vw,2.3rem);line-height:1.1;letter-spacing:-.025em;color:var(--cta-text);margin-top:6px;max-width:17ch}
+.benefits-card--hero .benefits-card__text{font-size:var(--fs-lead);line-height:1.45;color:var(--cta-text);max-width:38ch}
+
+/* иконка всегда тёмная: пузырь светлый при любом цвете карточки (в новогоднем режиме она красная) */
+.benefits-card--hero .benefits-card__bubble{--bubble:clamp(76px,9vw,118px);color:var(--c-ink)}
+.benefits-card--hero .benefits-card__bubble .ico{width:48%;height:48%;stroke-width:1.5}
+.benefits-card--hero .benefits-card__bubble-bg{
+  background:
+    radial-gradient(circle at 30% 24%,var(--c-white),rgba(255,255,255,0) 52%),
+    radial-gradient(circle at 76% 86%,rgba(255,255,255,.75),rgba(255,255,255,0) 62%),
+    rgba(255,255,255,.52);
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85),var(--shadow-md);
+}
+.benefits-card--hero .benefits-card__bubble-bg::before{padding:2.5px;background:conic-gradient(from 0deg,var(--accent),transparent 30%,var(--c-white) 52%,transparent 74%,var(--accent))}
+
+/* мыльные пузыри в углу */
+.benefits-card__suds{position:absolute;z-index:1;top:0;right:0;width:min(46%,300px);aspect-ratio:1;pointer-events:none}
+.benefits-card__sud{
+  position:absolute;border-radius:50%;aspect-ratio:1;
+  border:1.5px solid rgba(255,255,255,.8);
+  background:
+    radial-gradient(circle at 30% 26%,rgba(255,255,255,.95) 0 6%,transparent 7.5%),
+    radial-gradient(circle closest-side,rgba(255,255,255,.06) 58%,rgba(255,255,255,.5));
+  animation:benefits-float 7s var(--ease-in-out) infinite alternate;animation-play-state:var(--benefits-live);
+}
+.benefits-card__sud--1{width:46%;right:9%;top:10%}
+.benefits-card__sud--2{width:24%;right:56%;top:8%;animation-duration:5.4s;animation-delay:-2s}
+.benefits-card__sud--3{width:15%;right:50%;top:44%;animation-duration:6.2s;animation-delay:-3.4s}
+.benefits-card__sud--4{width:9%;right:14%;top:62%;animation-duration:4.6s;animation-delay:-1.2s}
+@keyframes benefits-float{
+  from{transform:translate3d(0,6px,0) scale(.97)}
+  to{transform:translate3d(-6px,-10px,0) scale(1.04)}
+}
+
+/* вода: три волны едут с разной скоростью, слой покачивается, при наведении уровень поднимается */
+.benefits-card__water{position:absolute;z-index:1;left:0;right:0;bottom:-18px;height:calc(var(--benefits-water) + 18px);pointer-events:none;transition:transform 1.1s var(--ease-out)}
+.benefits-card__water-bob{position:absolute;inset:0;animation:benefits-bob 5.5s var(--ease-in-out) infinite alternate;animation-play-state:var(--benefits-live)}
+.benefits-card__wave{position:absolute;left:0;bottom:0;width:200%;max-width:none;height:100%;animation:benefits-wave 14s linear infinite;animation-play-state:var(--benefits-live)}
+.benefits-card__wave--back{fill:var(--cta-hover);animation-duration:19s;animation-direction:reverse}
+.benefits-card__wave--mid{fill:var(--c-white);fill-opacity:.92;animation-duration:11s}
+.benefits-card__wave--front{fill:var(--accent);animation-duration:15s;animation-delay:-4s}
+@keyframes benefits-wave{to{transform:translate3d(-50%,0,0)}}
+@keyframes benefits-bob{
+  from{transform:translate3d(0,0,0)}
+  to{transform:translate3d(0,9px,0)}
+}
+
+/* ---------- раскладка содержимого карточек по ширине экрана ---------- */
+@media (min-width:640px){
+  .benefits-card__body{grid-template-columns:minmax(0,1fr);grid-template-areas:"bubble" "title" "text";justify-items:start;row-gap:10px}
+  .benefits-card__bubble{--bubble:64px;margin-bottom:10px}
+}
+
+/* планшет: акцентная карточка и последняя «широкая» ложатся горизонтально */
+@media (min-width:640px) and (max-width:1023.98px){
+  .benefits__cell--hero .benefits-card__body,
+  .benefits__cell:last-child:nth-child(even) .benefits-card__body{
+    grid-template-columns:auto minmax(0,1fr);grid-template-areas:"bubble title" "bubble text";
+    column-gap:clamp(20px,3.4vw,32px);align-content:center;
+  }
+  .benefits__cell--hero .benefits-card__bubble,
+  .benefits__cell:last-child:nth-child(even) .benefits-card__bubble{align-self:center;margin-bottom:0}
+  .benefits__cell--hero .benefits-card__title{margin-top:0;max-width:15ch}
+  .benefits__cell--hero .benefits-card__text{max-width:32ch}
+  .benefits-card__suds{width:min(26%,230px)}
+}
+
+@media (min-width:1024px){
+  /* крупная карточка: иконка сверху, текст прижат к воде */
+  .benefits-card--hero .benefits-card__body{grid-template-rows:auto minmax(18px,1fr) auto auto;grid-template-areas:"bubble" "." "title" "text";row-gap:12px}
+  .benefits-card--hero .benefits-card__bubble{margin-bottom:0}
+
+  /* одна карточка: баннер во всю ширину */
+  .benefits__grid--n1 .benefits-card--hero .benefits-card__body{
+    grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;grid-template-areas:"bubble title" "bubble text";
+    column-gap:40px;align-content:center;min-height:200px;
+  }
+  .benefits__grid--n1 .benefits-card--hero .benefits-card__bubble{align-self:center}
+  .benefits__grid--n1 .benefits-card--hero .benefits-card__title{max-width:26ch;margin-top:0}
+
+  /* две карточки: вторая высокая, текст прижимаем к низу, как у акцентной */
+  .benefits__grid--n2 .benefits__cell:nth-child(2) .benefits-card__body{grid-template-rows:auto minmax(18px,1fr) auto auto;grid-template-areas:"bubble" "." "title" "text"}
+
+  /* четыре карточки: справа столбик горизонтальных */
+  .benefits__grid--n4 .benefits__cell:not(.benefits__cell--hero) .benefits-card__body{
+    grid-template-columns:auto minmax(0,1fr);grid-template-areas:"bubble title" "bubble text";
+    column-gap:22px;row-gap:8px;align-content:center;
+  }
+  .benefits__grid--n4 .benefits__cell:not(.benefits__cell--hero) .benefits-card__bubble{--bubble:64px;align-self:center;margin-bottom:0}
+}
+
+/* ---------- отклик на курсор (только там, где он есть) ---------- */
+@media (hover:hover) and (pointer:fine){
+  .benefits-card:hover{transform:translate3d(0,-4px,0)}
+  .benefits-card:not(.benefits-card--hero):hover{background:var(--surface-2)}
+  .benefits-card:hover .benefits-card__bubble{transform:translate3d(0,-3px,0) rotate(-8deg) scale(1.07)}
+  .benefits-card:hover .benefits-card__ghost{transform:rotate(-6deg) scale(1.06);opacity:.12}
+  .benefits-card--hero:hover .benefits-card__water{transform:translate3d(0,-14px,0)}
+}
+
+/* ---------- телефон ---------- */
+@media (max-width:639.98px){
+  .benefits-card{border-radius:var(--r-md)}
+  .benefits-card--hero{border-radius:var(--r-lg)}
+  .benefits__lane:nth-child(2n){display:none}
+  .benefits__blob--c{display:none}
+  .benefits__mark{opacity:.75}
+}
+
+/* ---------- без движения ---------- */
+@media (prefers-reduced-motion:reduce){
+  .benefits__blob,.benefits__mark-svg,.benefits__lane,.benefits__bubble,
+  .benefits-card__bubble-bg,.benefits-card__bubble-bg::before,
+  .benefits-card__sud,.benefits-card__water-bob,.benefits-card__wave{animation:none}
+  .benefits__bubbles{display:none}
+  .benefits-card,.benefits-card__bubble,.benefits-card__ghost,.benefits-card__water{transition:none}
+  .benefits-card:hover,.benefits-card:hover .benefits-card__bubble,.benefits-card--hero:hover .benefits-card__water{transform:none}
+}
+
+@media print{
+  .benefits__bg,.benefits-card__water,.benefits-card__suds,.benefits-card__ghost{display:none}
+}

@@ -1,0 +1,299 @@
+/* =====================================================================
+   ПРО100 ЧИСТО — секция «Вопросы и ответы» (faq)
+   Префиксы: .faq__*, .faq-item*, .faq-help*, .faq-search*, .faq-empty*,
+   .faq-list, .faq-w, .faq-mark
+   ===================================================================== */
+
+/* ---------- огромный знак вопроса из пузырей ---------- */
+.faq__qmark{--qw:108px;position:absolute;z-index:0;top:-56px;right:calc(var(--gutter) + 8px);width:var(--qw);aspect-ratio:100/150;pointer-events:none}
+.faq__qmark-move,.faq__qmark-in{position:absolute;inset:0}
+.faq__qmark-in{transform:rotate(10deg)}
+.faq__qb{
+  position:absolute;aspect-ratio:1;border-radius:50%;
+  border:1.5px solid var(--accent);
+  border-color:color-mix(in srgb,var(--accent) 62%,transparent);
+  background:
+    radial-gradient(circle at 31% 27%,var(--c-white) 0 6%,transparent 7.5%),
+    radial-gradient(circle at 66% 74%,color-mix(in srgb,var(--c-white) 70%,transparent) 0 3%,transparent 4.5%),
+    radial-gradient(circle at 50% 50%,transparent 48%,color-mix(in srgb,var(--accent) 30%,transparent) 100%),
+    color-mix(in srgb,var(--c-white) 24%,transparent);
+}
+.faq__qb--sm{border-width:1px;opacity:.8}
+@media (prefers-reduced-motion:no-preference){
+  .faq__qb{animation:faq-float var(--d,6s) var(--ease-in-out) var(--t,0s) infinite alternate;animation-play-state:paused}
+  .faq__grid.is-live .faq__qb{animation-play-state:running}
+}
+@keyframes faq-float{
+  from{transform:translate3d(0,0,0)}
+  to{transform:translate3d(var(--fx,3px),var(--fy,-8px),0)}
+}
+
+/* ---------- раскладка ---------- */
+.faq__grid{position:relative;display:flex;flex-direction:column}
+.faq__aside,.faq__helpwrap{display:contents}
+.faq__head{order:1;position:relative;z-index:1;padding-right:112px;margin-bottom:38px}
+.faq__main{order:2;position:relative;z-index:1;min-width:0}
+
+/* ---------- карточка со ссылкой на каталог ---------- */
+.faq-help{
+  --text:var(--c-white);
+  --text-muted:color-mix(in srgb,var(--c-white) 74%,transparent);
+  --border:color-mix(in srgb,var(--c-white) 20%,transparent);
+  --accent-strong:var(--c-aqua);
+  order:3;position:relative;isolation:isolate;overflow:hidden;
+  display:grid;gap:22px;margin-top:28px;
+  padding:clamp(22px,2.6vw,32px);border-radius:var(--r-lg);
+  background:var(--c-deep);color:var(--text);
+  box-shadow:var(--shadow-lg);
+}
+.faq-help::before{                       /* мягкое аква-свечение в углу */
+  content:"";position:absolute;z-index:-1;right:-30%;top:-45%;width:90%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--c-aqua) 38%,transparent),transparent);
+}
+.faq-help__deco{position:absolute;z-index:-1;top:0;right:0;width:150px;height:130px;pointer-events:none}
+.faq-help__deco i{
+  position:absolute;border-radius:50%;
+  border:1.5px solid color-mix(in srgb,var(--c-white) 34%,transparent);
+  background:
+    radial-gradient(circle at 30% 27%,color-mix(in srgb,var(--c-white) 85%,transparent) 0 7%,transparent 9%),
+    radial-gradient(circle at 50% 50%,transparent 50%,color-mix(in srgb,var(--c-aqua) 34%,transparent) 100%);
+}
+.faq-help__deco i:nth-child(1){width:58px;height:58px;top:18px;right:20px}
+.faq-help__deco i:nth-child(2){width:26px;height:26px;top:66px;right:78px}
+.faq-help__deco i:nth-child(3){width:15px;height:15px;top:22px;right:92px}
+.faq-help__deco i:nth-child(4){width:10px;height:10px;top:92px;right:44px}
+@media (prefers-reduced-motion:no-preference){
+  .faq-help__deco i{animation:faq-float 6.5s var(--ease-in-out) infinite alternate;animation-play-state:paused}
+  .faq__grid.is-live .faq-help__deco i{animation-play-state:running}
+  .faq-help__deco i:nth-child(2){animation-duration:5.2s;animation-delay:-2s;--fx:-4px;--fy:-6px}
+  .faq-help__deco i:nth-child(3){animation-duration:4.6s;animation-delay:-1s;--fx:3px;--fy:-10px}
+  .faq-help__deco i:nth-child(4){animation-duration:5.8s;animation-delay:-3s;--fx:-3px;--fy:-7px}
+}
+.faq-help__intro{display:grid;gap:10px;padding-right:84px}
+.faq-help__title{font-size:var(--fs-h3);color:var(--text)}
+.faq-help__text{color:var(--text-muted);max-width:34ch}
+.faq-help__btn{justify-content:flex-start;padding-inline:22px}
+/* ---------- поиск ---------- */
+.faq-search{position:relative;margin-bottom:14px}
+.faq-search__input{
+  min-height:60px;padding-left:56px;padding-right:58px;border-radius:var(--r-pill);
+  box-shadow:var(--shadow-sm);-webkit-appearance:none;appearance:none;
+}
+.faq-search.is-active .faq-search__input{padding-right:136px}
+.faq-search__input::-webkit-search-cancel-button,
+.faq-search__input::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+.faq-search__ico{
+  position:absolute;left:8px;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;
+  display:grid;place-items:center;font-size:1.05rem;color:var(--accent-strong);background:var(--accent-soft);
+  pointer-events:none;transition:transform var(--dur) var(--ease-spring),background-color var(--dur-fast),color var(--dur-fast);
+}
+.faq-search:focus-within .faq-search__ico{transform:scale(.9) rotate(-12deg);background:var(--accent);color:var(--c-deeper)}
+.faq-search__count{
+  position:absolute;right:58px;top:50%;transform:translateY(-50%);
+  padding:5px 12px;border-radius:var(--r-pill);background:var(--accent-soft);color:var(--accent-strong);
+  font-size:var(--fs-xs);font-weight:700;white-space:nowrap;pointer-events:none;
+}
+.faq-search__count.is-none{background:var(--c-coral);color:var(--c-ink)}
+.faq-search__clear{
+  position:absolute;right:8px;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;
+  display:grid;place-items:center;color:var(--text-muted);
+  transition:transform var(--dur) var(--ease-spring),background-color var(--dur-fast),color var(--dur-fast);
+}
+.faq-search__clear:hover{background:var(--accent-soft);color:var(--text);transform:rotate(90deg)}
+
+/* ---------- аккордеон ---------- */
+.faq-list{display:grid;gap:10px}
+.faq-item{position:relative;isolation:isolate;border-radius:var(--r-md)}
+.faq-item::before{                       /* спокойная подложка закрытого вопроса */
+  content:"";position:absolute;inset:0;z-index:-2;border-radius:inherit;
+  background:var(--surface);border:1px solid var(--border);opacity:.62;
+}
+.faq-item::after{                        /* белая карточка с тенью у открытого */
+  content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;
+  background:var(--surface);box-shadow:var(--shadow-md);
+  opacity:0;transform:scale(.985);
+  transition:opacity var(--dur) var(--ease-out),transform var(--dur-slow) var(--ease-out);
+}
+.faq-item.is-open{z-index:1}
+.faq-item.is-open::after{opacity:1;transform:none}
+@media (hover:hover){
+  .faq-item:not(.is-open):hover::after{opacity:.75;transform:none}
+}
+.faq-item--back{animation:faq-back .45s var(--ease-out) both}
+@keyframes faq-back{from{opacity:0;transform:translateY(12px) scale(.985)}}
+
+/* аква-полоса: «наливается» сверху вниз */
+.faq-item__bar{
+  position:absolute;left:0;top:20px;bottom:20px;width:5px;border-radius:0 5px 5px 0;
+  background:linear-gradient(var(--accent),var(--accent-strong));
+  transform:scaleY(0);transform-origin:50% 0;
+  transition:transform .25s var(--ease-in-out);
+}
+.faq-item.is-open .faq-item__bar{transform:scaleY(1);transition:transform .75s var(--ease-out) .12s}
+
+.faq-item__head{font-family:var(--font-body);font-size:1rem;font-weight:inherit;letter-spacing:0;line-height:inherit}
+.faq-item__btn{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;
+  width:100%;min-height:68px;padding:14px 14px 14px 18px;border-radius:var(--r-md);
+  text-align:left;color:var(--text);-webkit-tap-highlight-color:transparent;
+}
+.faq-item__btn:focus-visible{outline-offset:-3px;border-radius:var(--r-md)}
+.faq-item__label{display:grid;gap:6px;min-width:0}
+.faq-item__q{font-size:clamp(1.0313rem,.98rem + .35vw,1.1875rem);font-weight:650;line-height:1.3;letter-spacing:-.01em;text-wrap:pretty}
+.faq-item__hint{
+  display:inline-flex;align-items:center;gap:6px;justify-self:start;
+  font-size:var(--fs-xs);font-weight:600;color:var(--accent-strong);
+}
+.is-open>.faq-item__head .faq-item__hint{display:none}
+
+/* маркер-пузырь, который лопается в галочку */
+.faq-item__mark{position:relative;width:34px;height:34px}
+.faq-item__bub{
+  position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;
+  font-family:var(--font-display);font-weight:700;font-size:.8125rem;line-height:1;color:var(--accent-strong);
+  border:1.5px solid var(--accent);
+  background:
+    radial-gradient(circle at 30% 26%,var(--c-white) 0 7%,transparent 9%),
+    radial-gradient(circle at 50% 50%,transparent 50%,color-mix(in srgb,var(--accent) 30%,transparent) 100%),
+    var(--surface);
+  transition:transform var(--dur) var(--ease-spring),opacity var(--dur-fast) linear;
+}
+@media (hover:hover){
+  .faq-item__btn:hover .faq-item__bub{transform:translateY(-2px) scale(1.08)}
+}
+.faq-item.is-open .faq-item__bub{transform:scale(1.55);opacity:0;transition:transform .28s var(--ease-out),opacity .22s linear}
+.faq-item__done{
+  position:absolute;inset:2px;border-radius:50%;display:grid;place-items:center;
+  background:var(--accent);color:var(--c-deeper);
+  opacity:0;transform:scale(0) rotate(-50deg);
+  transition:transform .2s var(--ease-in-out),opacity .2s linear;
+}
+.faq-item.is-open .faq-item__done{opacity:1;transform:none;transition:transform .6s var(--ease-spring) .16s,opacity .15s linear .16s}
+.faq-item__tick{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.faq-item__burst{
+  position:absolute;inset:-13px;border-radius:50%;opacity:0;pointer-events:none;
+  background:
+    radial-gradient(circle at 50% 4%,var(--accent) 0 2.6px,transparent 3.2px),
+    radial-gradient(circle at 83% 17%,var(--c-sun) 0 2px,transparent 2.6px),
+    radial-gradient(circle at 96% 50%,var(--accent) 0 3px,transparent 3.6px),
+    radial-gradient(circle at 83% 83%,var(--accent-strong) 0 2px,transparent 2.6px),
+    radial-gradient(circle at 50% 96%,var(--accent) 0 2.6px,transparent 3.2px),
+    radial-gradient(circle at 17% 83%,var(--c-sun) 0 2px,transparent 2.6px),
+    radial-gradient(circle at 4% 50%,var(--accent) 0 3px,transparent 3.6px),
+    radial-gradient(circle at 17% 17%,var(--accent-strong) 0 2px,transparent 2.6px);
+}
+.faq-item__burst::after{content:"";position:absolute;inset:11px;border-radius:50%;border:2px solid var(--accent)}
+.faq-item.is-popping .faq-item__burst{animation:faq-burst .62s var(--ease-out) both}
+.faq-item.is-popping .faq-item__burst::after{animation:faq-ring .5s var(--ease-out) both}
+@keyframes faq-burst{
+  0%{opacity:0;transform:scale(.4) rotate(-20deg)}
+  18%{opacity:1}
+  100%{opacity:0;transform:scale(1.2) rotate(24deg)}
+}
+@keyframes faq-ring{
+  0%{opacity:.9;transform:scale(.8)}
+  100%{opacity:0;transform:scale(1.9)}
+}
+
+/* плюс → минус с поворотом */
+.faq-item__sign{
+  position:relative;width:38px;height:38px;border-radius:50%;
+  background:var(--accent-soft);color:var(--accent-strong);
+  transition:transform .55s var(--ease-spring),background-color var(--dur) var(--ease-out),color var(--dur) var(--ease-out);
+}
+.faq-item__sign::before,.faq-item__sign::after{
+  content:"";position:absolute;left:50%;top:50%;width:15px;height:2.5px;margin:-1.25px 0 0 -7.5px;border-radius:2px;
+  background:currentColor;transition:transform .5s var(--ease-out);
+}
+.faq-item__sign::after{transform:rotate(90deg)}
+@media (hover:hover){
+  .faq-item:not(.is-open) .faq-item__btn:hover .faq-item__sign{transform:rotate(90deg);background:var(--accent);color:var(--c-deeper)}
+}
+.faq-item.is-open .faq-item__sign{transform:rotate(180deg);background:var(--text);color:var(--surface)}
+.faq-item.is-open .faq-item__sign::after{transform:rotate(180deg)}
+
+/* ответ: высота через grid-template-rows 0fr → 1fr */
+.faq-item__panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .5s var(--ease-out)}
+.faq-item.is-open>.faq-item__panel{grid-template-rows:1fr}
+.faq-item__clip{min-height:0;overflow:hidden;visibility:hidden;transition:visibility 0s linear .5s}
+.faq-item.is-open .faq-item__clip{visibility:visible;transition-delay:0s}
+.faq-item__a{padding:2px 20px 22px 18px;max-width:70ch;color:var(--text-muted);line-height:1.6}
+.faq-item__a--empty{font-style:italic}
+
+/* слова ответа проявляются по строкам (номер строки в --l задаёт JS) */
+.faq-w{display:inline-block;opacity:0;transform:translateY(.7em);transition:opacity .16s linear,transform .16s linear}
+.faq-item.is-open .faq-w{
+  opacity:1;transform:none;
+  transition:opacity .55s var(--ease-out) calc(var(--l,0)*90ms + 150ms),transform .7s var(--ease-out) calc(var(--l,0)*90ms + 150ms);
+}
+
+.faq-mark{background:var(--c-sun);color:var(--c-ink);border-radius:3px;box-shadow:0 0 0 2px var(--c-sun)}
+.faq-mark--gap{box-shadow:0 2px 0 var(--c-sun),0 -2px 0 var(--c-sun)}
+
+/* ---------- ничего не нашлось ---------- */
+.faq-empty{
+  display:grid;gap:18px;padding:clamp(22px,3vw,32px);border-radius:var(--r-md);
+  background:var(--surface);border:1.5px dashed var(--accent);
+  animation:faq-back .45s var(--ease-out) both;
+}
+.faq-empty__art{position:relative;width:76px;height:64px}
+.faq-empty__art i{
+  position:absolute;border-radius:50%;border:1.5px solid var(--accent);
+  background:
+    radial-gradient(circle at 30% 26%,var(--c-white) 0 7%,transparent 9%),
+    radial-gradient(circle at 50% 50%,transparent 50%,color-mix(in srgb,var(--accent) 30%,transparent) 100%);
+}
+.faq-empty__art i:nth-child(1){width:46px;height:46px;left:0;bottom:0}
+.faq-empty__art i:nth-child(2){width:24px;height:24px;right:4px;top:6px}
+.faq-empty__art i:nth-child(3){width:12px;height:12px;right:0;bottom:8px}
+@media (prefers-reduced-motion:no-preference){
+  .faq-empty__art i{animation:faq-float 4.5s var(--ease-in-out) infinite alternate;animation-play-state:paused}
+  .faq__grid.is-live .faq-empty__art i{animation-play-state:running}
+  .faq-empty__art i:nth-child(2){animation-duration:3.6s;animation-delay:-1.2s;--fx:-3px}
+  .faq-empty__art i:nth-child(3){animation-duration:3.1s;animation-delay:-.6s;--fy:-12px}
+}
+.faq-empty__body{display:grid;gap:8px}
+.faq-empty__title{font-family:var(--font-display);font-weight:700;font-size:var(--fs-h3);letter-spacing:-.02em;line-height:1.15;color:var(--text)}
+.faq-empty__text{color:var(--text-muted)}
+.faq-empty__row{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+
+/* ---------- от 600 px: воздух в аккордеоне ---------- */
+@media (min-width:600px){
+  .faq__qmark{--qw:100px;top:-66px}
+  .faq__head{margin-bottom:40px}
+  .faq-item__q{text-wrap:balance}
+  .faq-item__btn{gap:16px;min-height:76px;padding:16px 18px 16px 24px}
+  .faq-item__mark{width:40px;height:40px}
+  .faq-item__bub{font-size:.9375rem}
+  .faq-item__tick{width:19px;height:19px}
+  .faq-item__sign{width:42px;height:42px}
+  .faq-item__bar{top:22px;bottom:22px}
+  .faq-item__a{padding:2px 78px 26px 80px}
+  .faq-empty{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:24px}
+}
+
+/* ---------- 640–999 px: карточка связи в две колонки ---------- */
+@media (min-width:640px) and (max-width:999.98px){
+  .faq-help{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:28px;margin-top:36px}
+  .faq-help__intro{padding-right:0}
+  .faq-help__deco{right:auto;left:8px;top:auto;bottom:-46px;opacity:.7}
+}
+
+/* ---------- десктоп: липкая левая колонка ---------- */
+@media (min-width:1000px){
+  .faq__grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(36px,5vw,76px);align-items:start}
+  .faq__aside{display:block;position:relative;min-width:0}
+  .faq__head{z-index:3;padding-right:0;margin-bottom:clamp(28px,3vw,40px)}
+  .faq-help{margin-top:0}
+  .faq__helpwrap{display:block;position:relative}
+  /* точка знака вопроса «садится» в правый верхний угол карточки */
+  .faq__qmark{
+    --qw:clamp(190px,47px + 14.1vw,250px);
+    z-index:2;top:auto;bottom:calc(100% - 52px - var(--qw)*.225);right:calc(52px - var(--qw)*.426);
+  }
+  .faq__qmark-in{transform:rotate(-8deg)}
+  .faq-help__deco{display:none}
+}
+@media (min-width:1000px) and (min-height:720px){
+  .faq__aside{position:sticky;top:calc(var(--header-h) + 28px)}
+}
