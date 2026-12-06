@@ -207,10 +207,7 @@
       s.drag = { id: e.pointerId, rect: rect, x0: e.clientX, moved: false, onKnob: onKnob, shift: onKnob ? s.pos - pct(e, rect) : 0 };
       try { view.setPointerCapture(e.pointerId); } catch (err) {}
       view.classList.add('is-drag');
-      if (onKnob) {
-        e.preventDefault();
-        if (e.pointerType === 'mouse') slider.focus({ preventScroll: true });
-      }
+      if (onKnob && e.pointerType === 'mouse') slider.focus({ preventScroll: true });
     });
     listen(view, 'pointermove', function (e) {
       var d = s.drag;

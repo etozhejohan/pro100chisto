@@ -95,9 +95,9 @@
   position:absolute;z-index:4;top:50%;left:clamp(var(--inset),var(--cases-position,50%),calc(100% - var(--inset)));
   width:var(--cases-knob-size);height:var(--cases-knob-size);transform:translate(-50%,-50%);cursor:ew-resize
 }
-.cases__slider{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.cases__slider{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
 .cases__knob{
-  width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;gap:0;pointer-events:none;
+  width:100%;height:100%;border-radius:50%;display:flex;align-items:center;justify-content:center;gap:0;
   background:var(--c-sun);color:var(--c-ink);
   box-shadow:0 0 0 4px var(--c-white),var(--shadow-md);
   transition:transform var(--dur-fast) var(--ease-out)
