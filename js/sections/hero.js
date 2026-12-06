@@ -701,9 +701,10 @@
       for (i = 0; i < cleaned.length; i++) { cleaned[i] = 1; if (weights[i] > 0) cells.push(i); }
       cleanSum = total;
       mctx.globalCompositeOperation = 'source-over'; mctx.fillStyle = '#000'; mctx.fillRect(0, 0, MW, MH);
-      scene.classList.remove('is-hint'); scene.classList.add('is-done');
       result.hidden = false;
+      if (document.activeElement === autoBtn) againBtn.focus({ preventScroll: true });
       autoBtn.tabIndex = -1;
+      scene.classList.remove('is-hint'); scene.classList.add('is-done');
       progress();
       later(function () {                               // остаток грязи растворился: чистим холст
         if (!done || token !== doneToken) return;
@@ -721,7 +722,6 @@
         for (i = 0; i < 16; i++) foam(cx + (Math.random() - 0.5) * W * 0.7, cy + (Math.random() - 0.5) * H * 0.3, Math.random() * 0.3);
       }
       say('Чистка завершена. Отмыто сто процентов.');
-      if (document.activeElement === autoBtn) againBtn.focus({ preventScroll: true });
       park();
       kick();
     }
