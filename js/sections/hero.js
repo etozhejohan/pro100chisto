@@ -432,15 +432,20 @@
     }).join('') + '</ul>';
   }
 
+  function stageLabel(photo, interactive) {
+    var description = photo ? 'Мебель в демонстрации чистки.' : 'Светлый диван в демонстрации чистки.';
+    return interactive ? description + ' Проведите по пятнам или нажмите «Отмыть автоматически».' : description;
+  }
+
   function render(el, content) {
     var h = (content && content.hero) || {};
     var img = h.image ? App.url(h.image) : '';
+    var layout = content && content.layout;
+    var bookingHidden = Array.isArray(layout) && layout.some(function (item) { return item.id === 'booking' && item.enabled === false; });
+    var bookingText = h.ctaPrimary && !bookingHidden ? App.esc(h.ctaPrimary) : '';
     el.classList.add('hero');
     el.classList.toggle('hero--static', renders > 0);
     renders++;
-
-    var sceneLabel = (img ? 'Интерактивная сцена: мебель с пятнами.' : 'Интерактивная сцена: светлый диван с пятнами, потёками и следами лап.') +
-      ' Проведите по нему насадкой моющего пылесоса, чтобы отмыть, или нажмите кнопку «Отмыть автоматически».';
 
     el.innerHTML =
       '<div class="hero__bg" aria-hidden="true">' +
@@ -453,13 +458,13 @@
           '<h1 class="hero__title">' + titleHTML(h.title) + '</h1>' +
           (h.subtitle ? '<p class="hero__sub">' + App.nl2br(h.subtitle) + '</p>' : '') +
           '<div class="hero__cta">' +
-            (h.ctaPrimary ? '<button type="button" class="btn btn--primary btn--lg hero__btn" data-book data-book-source="hero" data-magnetic data-ripple>' + App.esc(h.ctaPrimary) + '</button>' : '') +
+            (bookingText ? '<button type="button" class="btn btn--primary btn--lg hero__btn" data-book data-book-source="hero" data-magnetic data-ripple>' + bookingText + '</button>' : '') +
             (h.ctaSecondary ? '<a class="btn btn--ghost btn--lg hero__btn" href="#catalog">' + App.esc(h.ctaSecondary) + '</a>' : '') +
           '</div>' +
         '</div>' +
         '<div class="hero__scene">' +
-          '<div class="hero__stage" role="img" aria-label="' + App.esc(sceneLabel) + '">' +
-            (img ? '<img class="hero__photo" src="' + App.esc(img) + '" alt="" decoding="async" draggable="false">' : sofaSVG()) +
+          '<div class="hero__stage" role="img" aria-label="' + App.esc(stageLabel(!!img, false)) + '">' +
+            (img ? '<img class="hero__photo" src="' + App.esc(img) + '" alt="" fetchpriority="high" decoding="async" draggable="false">' : sofaSVG()) +
             '<canvas class="hero__dirt"></canvas><span class="hero__sheen"></span>' +
           '</div>' +
           '<canvas class="hero__fx" aria-hidden="true"></canvas>' +
@@ -470,7 +475,10 @@
           '</div>' +
           (h.wipeHint ? '<div class="hero__hint" aria-hidden="true"><span class="hero__hint-ico"><svg class="ico" viewBox="0 0 24 24"><path d="M3 12h18M7.5 7.5 3 12l4.5 4.5M16.5 7.5 21 12l-4.5 4.5"/></svg></span><span>' + App.esc(h.wipeHint) + '</span></div>' : '') +
           '<div class="hero__sticker" aria-hidden="true">' + App.icon('sparkles') + '<span>Чисто!</span></div>' +
-          '<button type="button" class="hero__again">' + App.icon('refresh') + '<span>Испачкать снова</span></button>' +
+          '<div class="hero__result" hidden>' +
+            '<button type="button" class="hero__again">' + App.icon('refresh') + '<span>Повторить</span></button>' +
+            (bookingText ? '<button type="button" class="btn btn--primary hero__result-book" data-book data-book-source="hero" data-ripple><span>' + bookingText + '</span></button>' : '') +
+          '</div>' +
           '<p class="visually-hidden hero__live" role="status" aria-live="polite"></p>' +
         '</div>' +
         statsHTML(h.stats) +
@@ -484,12 +492,14 @@
     var scene = q('.hero__scene'), stage = q('.hero__stage'), dirtCv = q('.hero__dirt'), fxCv = q('.hero__fx'), bubCv = q('.hero__bubbles');
     var nozzleEl = q('.hero__nozzle'), pctEl = q('[data-hero-pct]'), ringEl = q('.hero__meter-ring');
     var autoBtn = q('.hero__auto'), againBtn = q('.hero__again'), liveEl = q('.hero__live'), probe = q('.hero__probe');
+    var result = q('.hero__result');
     if (!scene || !stage || !dirtCv || !dirtCv.getContext) return { destroy: function () {} };
 
     var reduced = !!App.reducedMotion;
     var photo = !!q('.hero__photo');
     var dctx = dirtCv.getContext('2d'), fctx = fxCv.getContext('2d'), bctx = bubCv.getContext('2d');
     var maskCv = makeCanvas(MW, MH), mctx = maskCv.getContext('2d');
+    if (!dctx || !fctx || !bctx || !mctx) return { destroy: function () {} };
     var brush = makeBrush();
 
     var alive = true, offs = [], timers = [];
@@ -692,6 +702,8 @@
       cleanSum = total;
       mctx.globalCompositeOperation = 'source-over'; mctx.fillStyle = '#000'; mctx.fillRect(0, 0, MW, MH);
       scene.classList.remove('is-hint'); scene.classList.add('is-done');
+      result.hidden = false;
+      autoBtn.tabIndex = -1;
       progress();
       later(function () {                               // остаток грязи растворился: чистим холст
         if (!done || token !== doneToken) return;
@@ -708,12 +720,13 @@
         for (i = 0; i < 22; i++) drop(cx + (Math.random() - 0.5) * W * 0.5, cy, (Math.random() - 0.5) * 420, -180 - Math.random() * 360, 1.6 + Math.random() * 2.8);
         for (i = 0; i < 16; i++) foam(cx + (Math.random() - 0.5) * W * 0.7, cy + (Math.random() - 0.5) * H * 0.3, Math.random() * 0.3);
       }
-      say('Чисто! Диван отмыт на сто процентов.');
-      if (document.activeElement === autoBtn && againBtn) { try { againBtn.focus({ preventScroll: true }); } catch (e) {} }
+      say('Чистка завершена. Отмыто сто процентов.');
+      if (document.activeElement === autoBtn) againBtn.focus({ preventScroll: true });
       park();
       kick();
     }
     function reset() {
+      var restoreFocus = document.activeElement === againBtn;
       doneToken++;
       seed = (Math.random() * 1e9) | 0;
       done = false; script = null; userWiped = false;
@@ -721,10 +734,12 @@
       mctx.clearRect(0, 0, MW, MH);
       if (W) paintDirt();
       scene.classList.remove('is-done');
+      autoBtn.removeAttribute('tabindex');
+      if (restoreFocus) autoBtn.focus({ preventScroll: true });
+      result.hidden = true;
       pct = -1; progress();
       scene.classList.add('is-hint');
-      say('Диван снова испачкан. Можно отмывать.');
-      if (document.activeElement === againBtn && autoBtn) { try { autoBtn.focus({ preventScroll: true }); } catch (e) {} }
+      say('Можно повторить чистку.');
       park();
     }
 
@@ -756,6 +771,7 @@
       demoWait = -1; demoPlayed = true;
       scene.classList.remove('is-hint');
       if (reduced) { finish(); return; }
+      say('Началась автоматическая чистка.');
       var rows = [], y, x0 = W * 0.03, x1 = W * 0.97, top = H * (photo ? 0.06 : 0.33), bot = H * 0.95, stepY = brushR * 1.45, flip = false, len = 0, i;
       for (y = top + brushR * 0.4; y < bot; y += stepY) { rows.push(flip ? [x1, y] : [x0, y], flip ? [x0, y] : [x1, y]); flip = !flip; }
       var segs = [];
@@ -952,6 +968,7 @@
 
     /* --- запуск --- */
     readTheme();
+    stage.setAttribute('aria-label', stageLabel(photo, true));
     scene.classList.add('is-live');
     on(stage, 'pointermove', onMove, { passive: true });
     on(stage, 'pointerdown', onDown, { passive: true });
@@ -968,12 +985,18 @@
     on(document, 'visibilitychange', kick);
 
     var photoEl = q('.hero__photo');
-    if (photoEl) on(photoEl, 'error', function () {      // фото не загрузилось: показываем иллюстрацию
+    function fallbackPhoto() {
       if (!alive || !photoEl.parentNode) return;
       var tmp = document.createElement('div'); tmp.innerHTML = sofaSVG();
       photoEl.parentNode.replaceChild(tmp.firstChild, photoEl);
-      photo = false; if (W) { paintDirt(); pct = -1; progress(); }
-    });
+      photo = false;
+      stage.setAttribute('aria-label', stageLabel(false, true));
+      if (W) { paintDirt(); pct = -1; progress(); }
+    }
+    if (photoEl) {
+      on(photoEl, 'error', fallbackPhoto);
+      if (photoEl.complete && !photoEl.naturalWidth) fallbackPhoto();
+    }
 
     var resizeQueued = false;
     function onResize() {

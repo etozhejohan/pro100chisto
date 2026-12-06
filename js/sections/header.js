@@ -102,6 +102,7 @@
     }
 
     var actions = '<div class="header__actions" style="--i:' + (nav.length + 2) + '">' +
+      '<div class="header__ny" data-ny-slot></div>' +
       '<button class="btn btn--primary btn--sm header__cta" type="button" data-book data-book-source="header" data-magnetic>Пример бронирования</button>' +
       burgerHtml('', 'aria-expanded="false" aria-controls="header-menu" aria-label="Открыть меню"') +
       '</div>';
@@ -114,7 +115,9 @@
           '<span>' + esc(n.label) + '</span>' + App.icon('chevron-right') + '</a></li>';
       }).join('') + '</ul></nav>' : '<div class="header__menu-nav"></div>';
 
-    var mFoot = '<div class="header__menu-foot"><div class="header__menu-item header__menu-cta" style="--i:' + k + '">' +
+    var mFoot = '<div class="header__menu-foot">' +
+      '<div class="header__menu-item" data-ny-slot="menu" style="--i:' + (k++) + '"></div>' +
+      '<div class="header__menu-item header__menu-cta" style="--i:' + k + '">' +
       '<button class="btn btn--primary header__menu-book" type="button" data-book data-book-source="menu">Пример бронирования</button>' +
       '</div></div>';
 

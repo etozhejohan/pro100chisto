@@ -15,6 +15,7 @@ window.DEFAULT_CONTENT = {
     { label: 'Что почистить', href: '#cases' },
     { label: 'Как арендовать', href: '#steps' },
     { label: 'Калькулятор', href: '#calculator' },
+    { label: 'Фото и видео', href: '#gallery' },
     { label: 'Вопросы', href: '#faq' },
     { label: 'Пример бронирования', href: '#booking' }
   ],
@@ -27,9 +28,21 @@ window.DEFAULT_CONTENT = {
     { id: 'benefits', title: 'Что учесть при выборе', enabled: true },
     { id: 'steps', title: 'Как арендовать', enabled: true },
     { id: 'calculator', title: 'Калькулятор', enabled: true },
+    { id: 'gallery', title: 'Фото и видео', enabled: true },
     { id: 'faq', title: 'Вопросы и ответы', enabled: true },
     { id: 'booking', title: 'Пример бронирования', enabled: true }
   ],
+
+  theme: {
+    newYear: {
+      showButton: true,
+      enabledByDefault: false,
+      promoEnabled: true,
+      promoTitle: 'Встречайте Новый год в чистом доме',
+      promoText: 'Выберите технику и посмотрите, как будет выглядеть бронирование.',
+      promoButton: 'Пример бронирования'
+    }
+  },
 
   hero: {
     badge: 'Демосайт',
@@ -178,6 +191,20 @@ window.DEFAULT_CONTENT = {
     ],
     note: 'Цены, скидки и доплаты приведены для примера.',
     button: 'Перейти к примеру бронирования'
+  },
+
+  gallery: {
+    title: 'Фото и видео',
+    subtitle: 'Здесь появятся фотографии и ролики с примерами чистки и использования техники.',
+    photos: [
+      { src: '', caption: 'Чистка мебели' },
+      { src: '', caption: 'Чистка ковров' },
+      { src: '', caption: 'Уборка салона авто' }
+    ],
+    videos: [
+      { src: '', poster: '', title: 'Как пользоваться моющим пылесосом' },
+      { src: '', poster: '', title: 'Как почистить обивку' }
+    ]
   },
 
   faq: {

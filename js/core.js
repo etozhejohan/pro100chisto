@@ -5,6 +5,7 @@
   var doc = document;
   var root = doc.documentElement;
   var DEFAULTS = window.DEFAULT_CONTENT || {};
+  var LS_NY = 'p100_demo_ny';
 
   var sections = {};
   var readyFns = [];
@@ -196,6 +197,18 @@
     book(p);
   });
 
+  /* ---------- новогодний режим (визуал в js/newyear.js) ---------- */
+  var ny = {
+    isOn: function () { return root.getAttribute('data-ny') === 'on'; },
+    set: function (state, silent) {
+      state = !!state;
+      root.setAttribute('data-ny', state ? 'on' : 'off');
+      if (!silent) { try { localStorage.setItem(LS_NY, state ? '1' : '0'); } catch (e) {} }
+      emit('ny:change', { on: state });
+    },
+    toggle: function () { ny.set(!ny.isOn()); return ny.isOn(); }
+  };
+
   /* ---------- публичный объект ---------- */
   var App = window.App = {
     content: DEFAULTS,
@@ -208,12 +221,16 @@
     qs: qs, qsa: qsa, uid: uid,
     icon: icon, media: media,
     modal: { open: modalOpen, close: modalClose },
-    toast: toast, book: book,
+    toast: toast, ny: ny, book: book,
     getItem: function (id) { var it = (App.content.catalog && App.content.catalog.items) || []; for (var i = 0; i < it.length; i++) if (it[i].id === id) return it[i]; return null; }
   };
 
   /* ---------- запуск ---------- */
   function boot() {
+    var saved = null;
+    try { saved = localStorage.getItem(LS_NY); } catch (e) {}
+    var theme = (DEFAULTS.theme && DEFAULTS.theme.newYear) || {};
+    ny.set(saved !== null ? saved === '1' : !!theme.enabledByDefault, true);
     isReady = true;
     root.classList.add('app-ready');
     renderAll();
